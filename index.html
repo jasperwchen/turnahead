@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#A9BBC4">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23fff' d='M4 1h24v18L16 31H4z'/><path fill='%231F47B8' d='M28 19v12H16z' transform='rotate(180 22 25)'/></svg>">
+    <title>Turn Ahead</title>
+  </head>
+  <body>
+    <input id="file" type="file" accept=".pdf,.musicxml,.xml,.mxl,.mei,.heic,.heif,application/pdf,image/*" multiple hidden>
+    <main id="start" class="start">
+      <div class="intro">
+        <h1>Turn Ahead</h1>
+        <p class="description">Rearranges your sheet music so you can turn pages during rests.</p>
+        <div id="actions" class="actions">
+          <button id="choose" class="primary" type="button">Choose a score</button>
+          <button id="sample" type="button">Try a sample</button>
+        </div>
+        <div id="reading" class="reading" hidden>
+          <span id="reading-text"></span>
+          <button id="cancel" type="button">Cancel</button>
+          <progress id="progress" aria-label="Reading the score"></progress>
+        </div>
+        <p id="status" class="status" role="status"></p>
+        <noscript><p class="status">Turn Ahead needs JavaScript.</p></noscript>
+      </div>
+      <img class="cover" src="/src/cover.svg" alt="">
+    </main>
+
+    <main id="result" hidden>
+      <header class="top-bar">
+        <div class="score-name">
+          <h1 id="result-title" tabindex="-1">Turn Ahead</h1>
+          <p id="file-name"></p>
+        </div>
+        <div class="buttons">
+          <button id="open" type="button">Open another</button>
+          <button id="print" type="button" data-export>Print</button>
+          <button id="share" type="button" data-export>Share</button>
+          <button id="save-images" type="button" data-export>Save images</button>
+          <button id="save" class="primary" type="button" data-export>Save PDF</button>
+        </div>
+      </header>
+      <div class="preview">
+        <div id="tools" class="tools">
+          <p id="summary" role="status"></p>
+          <button id="undo" type="button" hidden>Undo</button>
+          <div class="segmented" role="radiogroup" aria-label="How you read it">
+            <label><input type="radio" name="layout" value="one-page" checked><span><svg viewBox="0 0 12 16"><path d="M1 1h10v14H1z"/></svg>One page</span></label>
+            <label><input type="radio" name="layout" value="two-pages"><span><svg viewBox="0 0 22 16"><path d="M1 1h10v14H1zM11 1h10v14H11z"/></svg>Two pages</span></label>
+            <label><input type="radio" name="layout" value="booklet"><span><svg viewBox="0 0 22 16"><path d="M11 3Q7 0 1 2v12q6-2 10 1 4-3 10-1V2q-6-2-10 1zv12"/></svg>Booklet</span></label>
+          </div>
+          <div class="segmented" role="radiogroup" aria-label="Compare">
+            <label><input type="radio" name="view" value="before" checked><span>Before</span></label>
+            <label><input type="radio" name="view" value="after"><span>After</span></label>
+          </div>
+        </div>
+        <p id="result-status" class="status" role="status"></p>
+        <div id="stage"></div>
+      </div>
+    </main>
+
+    <dialog id="viewer">
+      <div class="viewer-pages"></div>
+      <div class="viewer-buttons">
+        <button type="button" data-step="-1">Previous</button>
+        <button type="button" data-step="1">Next</button>
+        <button type="button" data-close>Close</button>
+      </div>
+    </dialog>
+    <script nomodule>
+      document.getElementById('status').textContent = 'This browser is too old for Turn Ahead.';
+    </script>
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>
