@@ -31,8 +31,8 @@ export function notation(bytes) {
   }
 }
 
-export async function notationPages(text, assets) {
-  const [engine, { VerovioToolkit }] = await startModule('verovio', assets);
+export async function notationPages(text) {
+  const [engine, { VerovioToolkit }] = await startModule('verovio');
   const toolkit = new VerovioToolkit(engine);
   toolkit.setOptions({
     pageWidth: 2100, pageHeight: 2970, scale: 100, footer: 'none', breaks: 'auto',

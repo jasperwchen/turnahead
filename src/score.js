@@ -62,9 +62,9 @@ function blankCanvas(size) {
   return { canvas, context };
 }
 
-async function pdfPages(bytes, assets) {
+async function pdfPages(bytes) {
   // pdf.js takes the buffer it is given.
-  const task = openPdf(bytes.slice(), assets);
+  const task = openPdf(bytes.slice());
   try {
     const pdf = await task.promise;
     const pages = Array.from({ length: pdf.numPages }, (_, i) => ({
@@ -96,8 +96,8 @@ async function pdfPages(bytes, assets) {
 }
 
 // Photos from an iPhone, which only some browsers can open themselves.
-async function openHeic(bytes, assets) {
-  const [{ HeifDecoder }] = await startModule('libheif-js', assets);
+async function openHeic(bytes) {
+  const [{ HeifDecoder }] = await startModule('libheif-js');
   const [photo] = new HeifDecoder().decode(bytes);
   const { canvas, context } = blankCanvas({ width: photo.get_width(), height: photo.get_height() });
   const image = context.createImageData(canvas.width, canvas.height);
@@ -108,8 +108,8 @@ async function openHeic(bytes, assets) {
   return canvas;
 }
 
-async function engraved(text, assets) {
-  const pages = await notationPages(text, assets).catch(cause => {
+async function engraved(text) {
+  const pages = await notationPages(text).catch(cause => {
     throw cause instanceof ScoreError ? cause : new ScoreError('damaged', cause);
   });
   return {
@@ -125,9 +125,9 @@ async function engraved(text, assets) {
   };
 }
 
-async function imagePage(bytes, assets) {
+async function imagePage(bytes) {
   const image = await openImage(bytes).catch(error => {
-    if (isHeic(bytes)) return openHeic(bytes, assets);
+    if (isHeic(bytes)) return openHeic(bytes);
     throw error;
   }).catch(cause => {
     throw cause instanceof ScoreError ? cause : new ScoreError(isImage(bytes) ? 'damaged' : 'unsupported', cause);
@@ -145,10 +145,10 @@ async function imagePage(bytes, assets) {
   return { pages: [page], close: async () => image.close?.() };
 }
 
-async function openFile(bytes, assets) {
-  if (isPdf(bytes)) return pdfPages(bytes, assets);
+async function openFile(bytes) {
+  if (isPdf(bytes)) return pdfPages(bytes);
   const text = notation(bytes);
-  return text ? engraved(text, assets) : imagePage(bytes, assets);
+  return text ? engraved(text) : imagePage(bytes);
 }
 
 function pixels(canvas, tilt) {
@@ -193,10 +193,10 @@ export function compare(music, layout = 'one-page') {
 }
 
 /**
- * Opens and reads a score. Used by fixPageTurns and by the app.
+ * Opens and reads a score.
  * A page that cannot be read is kept whole; its index is listed in `failed`.
  */
-export async function openScore(source, { onProgress, signal, assets, preview } = {}) {
+export async function openScore(source, { onProgress, signal, preview } = {}) {
   const files = [], readings = [], systems = [], previews = [], failed = [], plans = {};
   const reader = createReader();
   let closing;
@@ -235,7 +235,7 @@ export async function openScore(source, { onProgress, signal, assets, preview } 
     signal?.throwIfAborted();
     for (const file of [source].flat()) {
       const bytes = await toBytes(file);
-      files.push(await openFile(bytes, assets));
+      files.push(await openFile(bytes));
       signal?.throwIfAborted();
     }
     const pages = files.flatMap(file => file.pages);
@@ -307,7 +307,7 @@ export async function openScore(source, { onProgress, signal, assets, preview } 
 
     // Draws finished pages, one at a time.
     async function* pictures(layouts, width) {
-      const pdf = await pdfPages(await write(layouts), assets);
+      const pdf = await pdfPages(await write(layouts));
       try {
         for (const page of pdf.pages) yield await page.render(width);
       } finally {

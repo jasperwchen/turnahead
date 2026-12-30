@@ -14,10 +14,7 @@ Turn Ahead does it for you. Give it a score, and it rearranges the pages so you 
 
 ## Try it
 
-```bash
-npm install
-npm run dev
-```
+**[Open Turn Ahead](https://jasperwchen.github.io/turnahead/)**
 
 Drop in a score, or press **Try a sample**. The lines that move are highlighted, so you can follow them to their new page:
 
@@ -47,67 +44,24 @@ Everything happens in your browser. Your music is never uploaded.
 
 Clean scores stay perfectly sharp, because the original print is moved, not redrawn. A page it can't read is kept exactly as it was, so no music gets lost.
 
-## Add it to your app
+## Link to it from your site
 
-```bash
-npm install turnahead
-```
-
-```js
-import { fixPageTurns } from 'turnahead';
-
-const { pdf, before, after } = await fixPageTurns(file);
-
-console.log(`${before.rushed} rushed turns, now ${after.rushed}`);
-```
-
-This works in the browser and in Node 22.13 or later. `file` can be a `File`, a `Blob`, an `ArrayBuffer` or a `Uint8Array`, or a list of page images. `pdf` is a `Uint8Array`.
-
-All options are optional:
-
-```js
-await fixPageTurns(file, {
-  layout: 'two-pages',                       // or 'one-page' (the default) or 'booklet'
-  onProgress: (page, count) => {},           // before each page
-  signal: controller.signal,                 // stop early
-  assets: '/vendor/',                        // your own copies of the libraries, instead of jsDelivr
-});
-```
-
-`assets` is a folder with `pdfjs-dist`, and with `verovio` and `libheif-js` if you want MusicXML and HEIC. In the browser those two are only fetched when such a file is opened. In Node, install them if you need them: `npm install verovio libheif-js`.
-
-If something is wrong with the file, you get a `ScoreError`. Its `message` is written for your users, and its `code` is for you: `unsupported`, `unreadable`, `password`, `damaged` or `no-music`.
-
-### On a server, in any language
-
-The command line reads and writes files or streams, so anything that can start a program can use it.
-
-```bash
-npx turnahead score.pdf
-npx -p turnahead -p verovio turnahead score.musicxml
-```
-
-```python
-fixed = subprocess.run(['npx', 'turnahead', '-'], input=pdf, capture_output=True, check=True).stdout
-```
-
-### With a link
-
-Host the app and point it at any score. This also works in an `<iframe>`.
+Point the app at any score. This also works in an `<iframe>`.
 
 ```html
-<a href="https://your-site.example/?score=https://your-site.example/sonata.pdf">Fix the page turns</a>
+<a href="https://jasperwchen.github.io/turnahead/?score=https://your-site.example/sonata.pdf">Fix the page turns</a>
 ```
 
-Add `&layout=two-pages` or `&layout=booklet` to choose how it is read. If the score is on another site, that site has to allow it (CORS).
+Add `&layout=two-pages` or `&layout=booklet` to choose how it is read. The site with the score has to allow it (CORS).
 
 ## Host it yourself
 
 ```bash
+npm install
 npm run build
 ```
 
-Put the `dist` folder on any web host: GitHub Pages, Netlify, Cloudflare Pages, S3 or your own server. It is plain files, so there is no server to run and no account or key to set up. It works in a subfolder too.
+Put the `dist` folder on any web host: GitHub Pages, Netlify, Cloudflare Pages, S3 or your own server. It is plain files, so there is no server to run and no account or key to set up. It works in a subfolder too. To work on the app itself, run `npm run dev`.
 
 ## What it can't do
 
@@ -121,7 +75,7 @@ Put the `dist` folder on any web host: GitHub Pages, Netlify, Cloudflare Pages, 
 
 It finds the staves, bar lines, notes and rests on each page. For every bar line it works out how long a hand is free, before and after. Then it compares every way to break the piece into pages and picks the one with the fewest rushed turns, using as few pages as it can. When the best rest is in the middle of a line, the page ends there, and the clef and key are repeated on the next page.
 
-The reader and planner have no dependencies and can be used on their own from `turnahead/engine`. The data they use is described in [`src/types.js`](src/types.js).
+The reader and planner are in [`src/engine`](src/engine) and have no dependencies. The data they use is described in [`src/types.js`](src/types.js).
 
 `npm test` runs the tests. Scores that come out wrong are the most useful bug reports.
 

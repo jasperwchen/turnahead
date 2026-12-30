@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCanvas } from '@napi-rs/canvas';
 import { strToU8, zipSync } from 'fflate';
-import { readFile } from 'node:fs/promises';
 import { PDFDocument, degrees } from 'pdf-lib';
-import { fixPageTurns, ScoreError } from '../src/index.js';
+import { ScoreError } from '../src/errors.js';
 import { openScore } from '../src/score.js';
+import { fixPageTurns } from './support/fix-page-turns.js';
 import { musicXml } from './support/musicxml.js';
 import { drawMusic, scorePdf } from './support/score-pdf.js';
 
@@ -148,14 +148,4 @@ test('a short last line is read', async () => {
 
 test('an unknown layout is refused', async () => {
   await assert.rejects(fixPageTurns(good, { layout: 'three' }), TypeError);
-});
-
-test('the browser fetches the library versions that are tested', async () => {
-  const [browser, { devDependencies }] = await Promise.all([
-    readFile(new URL('../src/platform/browser.js', import.meta.url), 'utf8'),
-    readFile(new URL('../package.json', import.meta.url), 'utf8').then(JSON.parse),
-  ]);
-  for (const name of ['verovio', 'libheif-js']) {
-    assert.match(browser, new RegExp(`'?${name}'?: '${devDependencies[name].slice(1)}'`), `Update the ${name} version in browser.js`);
-  }
 });

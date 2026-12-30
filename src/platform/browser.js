@@ -1,25 +1,23 @@
-import { getDocument, GlobalWorkerOptions, version } from 'pdfjs-dist/legacy/build/pdf.min.mjs';
+import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.min.mjs';
 import PageWorker from '../page-worker.js?worker&inline';
 import { readPixels } from '../read-pixels.js';
 
-const versions = { 'pdfjs-dist': version, verovio: '6.5.0', 'libheif-js': '1.23.7' };
 const modules = {
   verovio: ['dist/verovio-module.mjs', 'dist/verovio.mjs'],
   'libheif-js': ['libheif-wasm/libheif-bundle.mjs'],
 };
 
-function address(assets, name, path) {
-  if (!assets) return `https://cdn.jsdelivr.net/npm/${name}@${versions[name]}/${path}`;
-  return new URL(`${String(assets).replace(/\/?$/, '/')}${name}/${path}`, document.baseURI).href;
+function address(name, path) {
+  return new URL(`vendor/${name}/${path}`, document.baseURI).href;
 }
 
 // Large libraries for the rarer kinds of file are fetched when one is opened.
-export function importModules(name, assets) {
-  return Promise.all(modules[name].map(path => import(/* @vite-ignore */ address(assets, name, path))));
+export function importModules(name) {
+  return Promise.all(modules[name].map(path => import(/* @vite-ignore */ address(name, path))));
 }
 
-export function openPdf(data, assets) {
-  const url = path => address(assets, 'pdfjs-dist', path);
+export function openPdf(data) {
+  const url = path => address('pdfjs-dist', path);
   GlobalWorkerOptions.workerSrc ||= url('legacy/build/pdf.worker.min.mjs');
   return getDocument({
     data,

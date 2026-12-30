@@ -1,10 +1,7 @@
 import { fileURLToPath } from 'node:url';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { readPixels } from '../read-pixels.js';
-
-const { createCanvas, loadImage } = await import('@napi-rs/canvas').catch(cause => {
-  throw new Error('Turn Ahead needs @napi-rs/canvas to run in Node. Install it with: npm install @napi-rs/canvas', { cause });
-});
 
 const base = new URL('.', import.meta.resolve('pdfjs-dist/package.json'));
 const folder = name => fileURLToPath(new URL(name, base)).replaceAll('\\', '/');
@@ -16,12 +13,8 @@ const modules = {
 
 export { createCanvas };
 
-export async function importModules(name) {
-  try {
-    return await Promise.all(modules[name].map(path => import(path)));
-  } catch (cause) {
-    throw new Error(`Turn Ahead needs ${name} to open this file in Node. Install it with: npm install ${name}`, { cause });
-  }
+export function importModules(name) {
+  return Promise.all(modules[name].map(path => import(path)));
 }
 
 export function openPdf(data) {
@@ -52,8 +45,6 @@ export async function toJpeg(canvas) {
 export function createReader() {
   return {
     async read(job) {
-      // Let a server answer other requests between pages.
-      await new Promise(resolve => setImmediate(resolve));
       return readPixels(job());
     },
     close() {},

@@ -153,7 +153,6 @@ async function load(name, getSource, sourceError) {
     const { openScore } = await import('./score.js');
     const next = await openScore(source, {
       signal,
-      assets: './vendor/',
       preview: Math.min(900, Math.ceil(420 * devicePixelRatio)),
       onProgress(page, count) {
         if (signal.aborted) return;
